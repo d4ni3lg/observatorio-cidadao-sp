@@ -197,27 +197,33 @@ export default function EmpresasRankingPage() {
             className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4"
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-bold">
-                    #{idx + 1} no filtro atual
-                  </span>
+                  {comp.votes.totalVotes > 0 ? (
+                    <span className="px-2.5 py-0.5 rounded-md bg-slate-900 text-white font-mono text-xs font-bold">
+                      #{idx + 1} no filtro atual
+                    </span>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 font-mono text-xs font-semibold">
+                      Sem classificação — votação ainda não disponível
+                    </span>
+                  )}
                   <span className="font-mono text-xs text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded">
                     CNPJ: {comp.cnpjFormatted}
                   </span>
                   <span className="text-xs text-slate-500">
                     Período: {comp.votes.evaluationPeriod}
                   </span>
-                  {!comp.votes.meetsMinimumSampleForLeadership && (
+                  {comp.votes.totalVotes > 0 && !comp.votes.meetsMinimumSampleForLeadership && (
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 border border-amber-300">
                       Amostra Inicial ({comp.votes.totalVotes} votos — Abaixo do piso de 50 votos para liderança)
                     </span>
                   )}
                 </div>
 
-                <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-red-700 shrink-0" />
-                  <span>{comp.legalName}</span>
+                <h2 className="font-display text-xl font-bold text-slate-900 flex items-start gap-2 break-words">
+                  <Building2 className="w-5 h-5 text-red-700 shrink-0 mt-1" />
+                  <span className="min-w-0 break-words">{comp.legalName}</span>
                 </h2>
                 <p className="text-xs text-slate-600">{comp.sector}</p>
               </div>

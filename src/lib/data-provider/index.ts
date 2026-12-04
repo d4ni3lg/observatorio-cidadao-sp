@@ -19,11 +19,53 @@ export function getOfficialSnapshot(): OfficialDatabaseSnapshot | null {
   return snapshot || null;
 }
 
+function resolveProcurementStatus(proc: ProcurementRecord): ProcurementRecord {
+  if (proc.recordType === "PCA_PLANNING") {
+    return proc;
+  }
+
+  const rawLabel = (proc.statusLabel || "").toLowerCase();
+
+  if (rawLabel.includes("anulad")) {
+    return { ...proc, status: "ANNULLED", statusLabel: "Anulada (PNCP)" };
+  }
+  if (rawLabel.includes("revogad")) {
+    return { ...proc, status: "REVOKED", statusLabel: "Revogada (PNCP)" };
+  }
+  if (rawLabel.includes("suspens")) {
+    return { ...proc, status: "SUSPENDED", statusLabel: "Suspensa (PNCP)" };
+  }
+  if (rawLabel.includes("homologad") || rawLabel.includes("adjudicad")) {
+    return { ...proc, status: "HOMOLOGATED", statusLabel: "Homologada (PNCP)" };
+  }
+  if (rawLabel.includes("encerrad") || rawLabel.includes("conclu")) {
+    return { ...proc, status: "CLOSED", statusLabel: "Sessão Encerrada (PNCP)" };
+  }
+
+  const sessionMs = proc.sessionDate ? Date.parse(proc.sessionDate) : Number.NaN;
+  if (Number.isNaN(sessionMs) || !rawLabel) {
+    return { ...proc, status: "UNCONFIRMED", statusLabel: "Status não confirmado" };
+  }
+
+  if (sessionMs < Date.now()) {
+    if (proc.costs?.homologatedValue && proc.costs.homologatedValue > 0) {
+      return { ...proc, status: "HOMOLOGATED", statusLabel: "Homologada / Sessão Encerrada" };
+    }
+    return { ...proc, status: "CLOSED", statusLabel: "Sessão Encerrada" };
+  }
+
+  if (rawLabel.includes("divulgada") || rawLabel.includes("propostas abertas")) {
+    return proc;
+  }
+
+  return { ...proc, status: "UNCONFIRMED", statusLabel: "Status não confirmado" };
+}
+
 export function getProcurements(): ProcurementRecord[] {
   if (snapshot && snapshot.procurements && snapshot.procurements.length > 0) {
-    return snapshot.procurements;
+    return snapshot.procurements.map(resolveProcurementStatus);
   }
-  return DEMO_PROCUREMENTS;
+  return DEMO_PROCUREMENTS.map(resolveProcurementStatus);
 }
 
 export function getCompanies(): CompanyRecord[] {

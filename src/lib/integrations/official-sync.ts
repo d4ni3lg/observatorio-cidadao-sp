@@ -322,8 +322,19 @@ export async function runOfficialDataSynchronization(): Promise<OfficialDatabase
           item.dataEncerramentoProposta ||
           item.dataAberturaProposta ||
           syncStartIso,
-        status: "RECEIVING_PROPOSALS",
-        statusLabel: `${item.situacaoCompraNome || "Divulgada no PNCP"} — Propostas Abertas`,
+        ...(() => {
+          const situacao = String(item.situacaoCompraNome || "");
+          const low = situacao.toLowerCase();
+          const closeDate = item.dataEncerramentoProposta || item.dataAberturaProposta;
+          const closeMs = closeDate ? Date.parse(closeDate) : Number.NaN;
+          if (low.includes("anulad")) return { status: "ANNULLED" as const, statusLabel: "Anulada (PNCP)" };
+          if (low.includes("revogad")) return { status: "REVOKED" as const, statusLabel: "Revogada (PNCP)" };
+          if (low.includes("suspens")) return { status: "SUSPENDED" as const, statusLabel: "Suspensa (PNCP)" };
+          if (low.includes("homologad") || low.includes("adjudicad")) return { status: "HOMOLOGATED" as const, statusLabel: "Homologada (PNCP)" };
+          if (!situacao || Number.isNaN(closeMs)) return { status: "UNCONFIRMED" as const, statusLabel: "Status não confirmado" };
+          if (closeMs < Date.now()) return { status: "CLOSED" as const, statusLabel: "Sessão Encerrada" };
+          return { status: "RECEIVING_PROPOSALS" as const, statusLabel: `${situacao} — Propostas Abertas` };
+        })(),
         costs: {
           isBudgetConfidential: isConfidential,
           confidentialityLegalBasis: isConfidential

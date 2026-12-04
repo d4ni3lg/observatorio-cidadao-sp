@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   Bell,
   BellRing,
@@ -47,6 +48,20 @@ export function NotificationCenterModal({ isOpen, onClose }: NotificationCenterM
   });
 
   const [testFeedback, setTestFeedback] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   // Carrega preferências do localStorage
   useEffect(() => {
@@ -108,11 +123,11 @@ export function NotificationCenterModal({ isOpen, onClose }: NotificationCenterM
     setTimeout(() => setTestFeedback(null), 4000);
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-md overflow-y-auto pt-16 sm:pt-6 pb-6 animate-in fade-in duration-200">
-      <div className="w-full max-w-lg bg-white rounded-3xl border border-neutral-200 shadow-2xl overflow-hidden flex flex-col max-h-[82vh] my-auto">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-200">
+      <div className="w-full max-w-lg bg-white rounded-3xl border border-neutral-300 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh] my-2 sm:my-auto">
         {/* Topo do Modal */}
         <div className="px-5 sm:px-6 py-4 sm:py-5 bg-neutral-950 text-white flex items-center justify-between border-b border-red-950 shrink-0">
           <div className="flex items-center gap-3">
@@ -329,6 +344,7 @@ export function NotificationCenterModal({ isOpen, onClose }: NotificationCenterM
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

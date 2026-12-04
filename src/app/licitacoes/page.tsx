@@ -376,8 +376,12 @@ export default function LicitacoesPage() {
             >
               <option value="ALL">Todas as Situações</option>
               <option value="RECEIVING_PROPOSALS">Recebimento de Propostas Aberto</option>
-              <option value="SCHEDULED_SESSION">Sessão Pública Agendada</option>
-              <option value="PUBLISHED_UPCOMING">Publicada — Sessão Futura</option>
+              <option value="CLOSED">Sessão Encerrada</option>
+              <option value="HOMOLOGATED">Homologada</option>
+              <option value="REVOKED">Revogada</option>
+              <option value="ANNULLED">Anulada</option>
+              <option value="SUSPENDED">Suspensa</option>
+              <option value="UNCONFIRMED">Status não confirmado</option>
               <option value="PCA_PLANNED">Planejamento (PCA)</option>
             </select>
           </div>
@@ -510,12 +514,16 @@ export default function LicitacoesPage() {
               className="bg-white rounded-xl border border-slate-200 shadow-sm hover:border-slate-300 transition-all p-6"
             >
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                <div className="space-y-2.5 flex-1">
+                <div className="space-y-2.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                        lic.recordType === "PCA_PLANNING"
+                        lic.recordType === "PCA_PLANNING" || lic.status === "SUSPENDED" || lic.status === "UNCONFIRMED"
                           ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          : lic.status === "ANNULLED" || lic.status === "REVOKED"
+                          ? "bg-red-100 text-red-900 border border-red-300"
+                          : lic.status === "CLOSED"
+                          ? "bg-slate-100 text-slate-800 border border-slate-300"
                           : "bg-emerald-50 text-emerald-800 border border-emerald-200"
                       }`}
                     >
@@ -530,15 +538,15 @@ export default function LicitacoesPage() {
                     </span>
                   </div>
 
-                  <div className="text-xs font-semibold uppercase tracking-wide text-red-700">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-red-700 break-words">
                     {lic.secretariat} • {lic.region}
                   </div>
 
-                  <h2 className="font-display text-xl font-bold text-slate-900">
+                  <h2 className="font-display text-xl font-bold text-slate-900 break-words">
                     {lic.simplifiedTitle}
                   </h2>
 
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-600 leading-relaxed break-words">
                     {lic.originalObject}
                   </p>
 

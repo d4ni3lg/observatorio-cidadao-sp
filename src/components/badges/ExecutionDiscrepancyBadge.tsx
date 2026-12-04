@@ -14,7 +14,19 @@ export function ExecutionDiscrepancyBadge({
   physicalExecutionPct,
   className = "",
 }: ExecutionDiscrepancyBadgeProps) {
-  const physical = physicalExecutionPct ?? 0;
+  if (physicalExecutionPct === null || physicalExecutionPct === undefined || Number.isNaN(physicalExecutionPct)) {
+    return (
+      <span
+        className={`px-2.5 py-1 rounded-md bg-neutral-100 text-neutral-700 border border-neutral-300 font-mono text-[11px] font-semibold inline-flex items-center gap-1.5 ${className}`}
+        title="Percentual de execução física não informado pela fonte oficial."
+      >
+        <AlertCircle className="w-3.5 h-3.5 text-neutral-500" />
+        Não calculável — medição física indisponível
+      </span>
+    );
+  }
+
+  const physical = physicalExecutionPct;
   const discrepancy = financialExecutionPct - physical;
 
   if (discrepancy > 15) {

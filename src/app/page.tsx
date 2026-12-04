@@ -267,21 +267,31 @@ export default function HomePage() {
                 key={lic.id}
                 className="bg-white rounded-xl border border-neutral-200 shadow-sm hover:shadow-md hover:border-red-200 transition-all p-6 flex flex-col justify-between"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-neutral-100 text-neutral-900 border border-neutral-200">
                       <Calendar className="w-3.5 h-3.5 text-red-600" />
                       Sessão: {formatDateBR(lic.sessionDate)}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                        lic.status === "ANNULLED" || lic.status === "REVOKED"
+                          ? "bg-red-100 text-red-900 border border-red-300"
+                          : lic.status === "CLOSED"
+                          ? "bg-neutral-100 text-neutral-800 border border-neutral-300"
+                          : lic.status === "SUSPENDED" || lic.status === "UNCONFIRMED"
+                          ? "bg-amber-100 text-amber-900 border border-amber-300"
+                          : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                      }`}
+                    >
                       {lic.statusLabel}
                     </span>
                   </div>
 
-                  <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-1">
+                  <div className="text-xs font-semibold text-neutral-500 uppercase tracking-wide mb-1 break-words">
                     {lic.secretariat}
                   </div>
-                  <h3 className="font-display text-lg font-bold text-neutral-900 leading-snug mb-3">
+                  <h3 className="font-display text-lg font-bold text-neutral-900 leading-snug mb-3 break-words">
                     {lic.simplifiedTitle}
                   </h3>
 
@@ -362,20 +372,20 @@ export default function HomePage() {
                 key={comp.id}
                 className="bg-white rounded-xl border border-neutral-200 shadow-sm hover:border-red-200 p-6 flex flex-col justify-between"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs text-neutral-500 font-mono mb-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 font-mono mb-2">
                     <span>CNPJ: {comp.cnpjFormatted}</span>
                     <span className="px-2 py-0.5 rounded bg-neutral-100 text-neutral-700 font-bold">
                       {comp.votes.totalVotes} votos
                     </span>
                   </div>
-                  <h3 className="font-display text-base font-bold text-neutral-900 leading-snug">
+                  <h3 className="font-display text-base font-bold text-neutral-900 leading-snug break-words">
                     {comp.legalName}
                   </h3>
-                  <p className="text-xs text-neutral-500 mt-1 mb-4">{comp.sector}</p>
+                  <p className="text-xs text-neutral-500 mt-1 mb-4 break-words">{comp.sector}</p>
 
                   <div className="space-y-2 my-4">
-                    <div className="flex items-center justify-between text-xs font-semibold">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-semibold">
                       <span className="text-emerald-700">
                         Recomendo ({comp.votes.recommendPct}%)
                       </span>
@@ -397,7 +407,7 @@ export default function HomePage() {
                         className="bg-red-600 h-full"
                       />
                     </div>
-                    <div className="flex justify-between text-[11px] text-neutral-500">
+                    <div className="flex flex-wrap justify-between gap-2 text-[11px] text-neutral-500">
                       <span>{comp.votes.recommendCount} apoios</span>
                       <span>{comp.votes.neutralCount} neutros</span>
                       <span>{comp.votes.rejectCount} rejeições</span>

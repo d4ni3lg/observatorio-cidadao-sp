@@ -62,9 +62,6 @@ export default function RootLayout({
     >
       <body className="min-h-screen flex flex-col font-sans bg-neutral-50 text-neutral-900 antialiased selection:bg-red-700 selection:text-white">
         <PwaProvider>
-          {/* Notificação Flutuante de Alertas Cívicos (perfeitamente centralizada e visível) */}
-          <NativeNotificationToast />
-
           {/* Cabeçalho Oficial (contém o OfflineBanner integrado) */}
           <Header />
 
@@ -75,9 +72,10 @@ export default function RootLayout({
           <Footer />
           <MobileBottomNav />
 
-          {/* Alertas de Atualização e Prompt de Instalação */}
+          {/* Alertas de Atualização, Prompt de Instalação e Notificações Flutuantes */}
           <UpdateToast />
           <InstallPrompt />
+          <NativeNotificationToast />
         </PwaProvider>
       </body>
     </html>

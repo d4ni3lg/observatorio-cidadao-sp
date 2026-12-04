@@ -6,6 +6,11 @@ export type ProcurementStatus =
   | "PUBLISHED_UPCOMING"
   | "IN_DISPUTE"
   | "HOMOLOGATED"
+  | "CLOSED"
+  | "REVOKED"
+  | "ANNULLED"
+  | "SUSPENDED"
+  | "UNCONFIRMED"
   | "PCA_PLANNED";
 
 export interface OfficialDocumentRef {

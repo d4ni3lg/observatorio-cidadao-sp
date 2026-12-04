@@ -258,16 +258,28 @@ export default function ObraDetailPage() {
         />
 
         {/* Alerta Metodológico de Descompasso Físico vs Financeiro (Regra 10) */}
-        {work.costs.financialExecutionPct - (work.costs.physicalExecutionPct ?? 0) > 15 && (
+        {work.costs.physicalExecutionPct === null ? (
+          <div className="p-4 rounded-xl bg-neutral-100 border border-neutral-300 text-xs text-neutral-800 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-neutral-500 shrink-0 mt-0.5" />
+            <div>
+              <strong className="block font-semibold">
+                Descompasso Financeiro vs Físico: Não calculável — medição física indisponível
+              </strong>
+              <p className="mt-1 leading-relaxed text-neutral-600">
+                A fonte oficial não disponibilizou o percentual de execução física desta obra, portanto não é possível calcular a diferença entre desembolso financeiro e avanço físico.
+              </p>
+            </div>
+          </div>
+        ) : work.costs.financialExecutionPct - work.costs.physicalExecutionPct > 15 && (
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
             <div>
               <strong className="block font-semibold">
                 Alerta de Indicador: Descompasso entre Desembolso Financeiro e Medição Física (+
-                {(work.costs.financialExecutionPct - (work.costs.physicalExecutionPct ?? 0)).toFixed(1)} pp)
+                {(work.costs.financialExecutionPct - work.costs.physicalExecutionPct).toFixed(1)} pp)
               </strong>
               <p className="mt-1 leading-relaxed text-amber-900">
-                O percentual pago à contratada ({work.costs.financialExecutionPct}%) supera a medição física atestada em engenharia ({work.costs.physicalExecutionPct ?? 0}%).
+                O percentual pago à contratada ({work.costs.financialExecutionPct}%) supera a medição física atestada em engenharia ({work.costs.physicalExecutionPct}%).
                 Conforme a metodologia de fiscalização cidadã (Regra 10), pagamentos não devem ser equiparados à conclusão física sem medição atestada nos boletins da SIURB.
               </p>
             </div>
@@ -300,13 +312,14 @@ export default function ObraDetailPage() {
             </div>
 
             <div>
-              <div className="flex justify-between mb-1">
+              <div className="flex flex-wrap justify-between gap-2 mb-1">
                 <span className="font-semibold text-emerald-900">
                   Percentual Físico Executado (Medição de Engenharia Atestada)
                 </span>
                 <span className="font-mono font-bold text-emerald-900">
-                  {work.costs.physicalExecutionPct ?? 0}% (
-                  {formatBRL(work.costs.physicalExecutedValue)})
+                  {work.costs.physicalExecutionPct !== null
+                    ? `${work.costs.physicalExecutionPct}% (${formatBRL(work.costs.physicalExecutedValue)})`
+                    : "Medição física indisponível"}
                 </span>
               </div>
               <div className="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden">

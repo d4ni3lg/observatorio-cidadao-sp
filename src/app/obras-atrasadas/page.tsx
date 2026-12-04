@@ -239,8 +239,9 @@ export default function ObrasAtrasadasPage() {
                 <div>
                   <span className="text-slate-500 block">Execução Física Medida</span>
                   <strong className="font-mono text-base text-emerald-900">
-                    {work.costs.physicalExecutionPct}% (
-                    {formatCompactBRL(work.costs.physicalExecutedValue)})
+                    {work.costs.physicalExecutionPct !== null
+                      ? `${work.costs.physicalExecutionPct}% (${formatCompactBRL(work.costs.physicalExecutedValue)})`
+                      : "Medição física indisponível"}
                   </strong>
                 </div>
               </div>
